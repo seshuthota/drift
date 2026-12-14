@@ -27,16 +27,33 @@ Release builds are produced by CI/release tooling under `io.github.seshuthota.dr
 signing happens outside Gradle (see `utils/repr_build/`), APKs built locally are debug-signed unless you
 provide the `FLSEC_*` signing environment variables.
 
-## Highlighted features
+## What Drift adds to FlorisBoard
+
+Everything below runs on the phone. Drift has no network-backed typing or voice features.
+
+- **Swipe (glide) typing with its own model.** A CTC swipe decoder trained from scratch on
+  MIT-licensed data only, so the keyboard does not depend on third-party model weights with
+  restrictive licenses. 269k parameters, a **1.08 MB ONNX** file; **89.4 % top-1** (95.9 % top-5)
+  with lexicon beam search over a 147k-word dictionary, 74.1 % greedy, on a random 4,000-word
+  sample of the dataset's test split. Training, decoding and every result:
+  [`ml/REPORT.md`](ml/REPORT.md), [`ml/ctc/`](ml/ctc/).
+- **Next-word prediction.** An int8 LSTM (3.08 MB) trained on FineWeb and OpenAssistant text. It
+  beats a Kneser-Ney trigram model 15× its size on chat-style text (21.4 % vs 19.3 % top-1; 41.1 % vs
+  37.6 % top-5). Predictions also appear after a glide and learn from the user's own word
+  sequences, stored only on the device. Details: [`ml/nwp/README.md`](ml/nwp/README.md).
+- **Offline voice input.** Streaming speech-to-text with Moonshine Small (live transcription,
+  refined after speaking), running on the device and wired into the keyboard's voice key, with the voice panel
+  themed to match the keyboard.
+- **Glide in terminals.** Terminal apps such as Termux don't support the composing text keyboards
+  normally use, so glide alternatives are swapped through the tracked text in raw editors. Swipe and
+  voice work there too.
+
+## Upstream features
 
 - Integrated clipboard manager / history
 - Advanced theming support and customization
 - Integrated extension support (still evolving)
 - Emoji keyboard / history / suggestions
-
-> [!IMPORTANT]
-> Word suggestions/spell checking are not included in the current releases
-> and are a major upstream goal for the v0.6 milestone.
 
 Feature roadmap: See [ROADMAP.md](ROADMAP.md)
 
